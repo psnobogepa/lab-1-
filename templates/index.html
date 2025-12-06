@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор - Лаб 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 5px;
+            height: 30px;
+            background: #667eea;
+            margin-right: 15px;
+            border-radius: 3px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+        }
+
+        .result.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .result.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .description {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .emoji {
+            font-size: 1.3em;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Математичний Калькулятор</h1>
+        
+        <div class="cards-container">
+            <!-- Картка факторіалу -->
+            <div class="card">
+                <h2><span class="emoji">🔢</span> Факторіал числа</h2>
+                <p class="description">
+                    Обчислює факторіал числа n (n!). Наприклад: 5! = 5 × 4 × 3 × 2 × 1 = 120
+                </p>
+                
+                <div class="input-group">
+                    <label for="factorial-input">Введіть число:</label>
+                    <input 
+                        type="number" 
+                        id="factorial-input" 
+                        placeholder="Наприклад: 5"
+                        min="0"
+                    >
+                </div>
+                
+                <button onclick="calculateFactorial()">Обчислити факторіал</button>
+                
+                <div id="factorial-result" class="result"></div>
+            </div>
+
+            <!-- Картка суми парних -->
+            <div class="card">
+                <h2><span class="emoji">➕</span> Сума парних чисел</h2>
+                <p class="description">
+                    Обчислює суму всіх парних чисел у списку. Наприклад: [1, 2, 3, 4, 5, 6] → 2 + 4 + 6 = 12
+                </p>
+                
+                <div class="input-group">
+                    <label for="sum-input">Введіть числа через кому:</label>
+                    <input 
+                        type="text" 
+                        id="sum-input" 
+                        placeholder="Наприклад: 1, 2, 3, 4, 5, 6"
+                    >
+                </div>
+                
+                <button onclick="calculateSumEven()">Обчислити суму парних</button>
+                
+                <div id="sum-result" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function calculateFactorial() {
+            const input = document.getElementById('factorial-input');
+            const resultDiv = document.getElementById('factorial-result');
+            const number = parseInt(input.value);
+
+            if (isNaN(number)) {
+                showResult(resultDiv, 'Будь ласка, введіть число', false);
+                return;
+            }
+
+            try {
+                const response = await fetch('/calculate_factorial', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ number: number })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult(resultDiv, `${number}! = ${data.result.toLocaleString('uk-UA')}`, true);
+                } else {
+                    showResult(resultDiv, data.error, false);
+                }
+            } catch (error) {
+                showResult(resultDiv, 'Помилка з\'єднання з сервером', false);
+            }
+        }
+
+        async function calculateSumEven() {
+            const input = document.getElementById('sum-input');
+            const resultDiv = document.getElementById('sum-result');
+            const numbers = input.value;
+
+            if (!numbers.trim()) {
+                showResult(resultDiv, 'Будь ласка, введіть числа', false);
+                return;
+            }
+
+            try {
+                const response = await fetch('/calculate_sum_even', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ numbers: numbers })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const evenNumbers = data.numbers.filter(n => n % 2 === 0);
+                    if (evenNumbers.length > 0) {
+                        showResult(resultDiv, 
+                            `Парні числа: [${evenNumbers.join(', ')}]<br>Сума: ${data.result.toLocaleString('uk-UA')}`, 
+                            true
+                        );
+                    } else {
+                        showResult(resultDiv, 'У списку немає парних чисел. Сума = 0', true);
+                    }
+                } else {
+                    showResult(resultDiv, data.error, false);
+                }
+            } catch (error) {
+                showResult(resultDiv, 'Помилка з\'єднання з сервером', false);
+            }
+        }
+
+        function showResult(element, message, isSuccess) {
+            element.innerHTML = message;
+            element.className = 'result show ' + (isSuccess ? 'success' : 'error');
+        }
+
+        // Дозволяємо натискання Enter для обчислення
+        document.getElementById('factorial-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateFactorial();
+        });
+
+        document.getElementById('sum-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateSumEven();
+        });
+    </script>
+</body>
+</html>
+
